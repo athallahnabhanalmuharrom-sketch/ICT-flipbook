@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Flipbook: Game Bola Scratch</title>
+<meta name="claude:search" content="Flipbook interaktif berbahasa Indonesia tentang game sepak bola buatan Scratch: kucing, bola, gawang. Berisi gambar, audio, animasi, infografik kode, tautan, dan prinsip memilih multimedia. Mirip e-book atau buku digital yang dibalik halamannya.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0f2624;--page:#17383a;--ink:#eef5ef;--mut:#a9c7bb;--mint:#7fc4a0;--coral:#f0704f;--line:#2c5a58;--grass:#8b9a1f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Trebuchet MS","Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+h1,h2{font-family:"Arial Black","Segoe UI",system-ui,sans-serif;line-height:1.1;margin:0 0 10px}
+h1{font-size:clamp(30px,7vw,48px)}h2{font-size:clamp(24px,5vw,32px)}
+p{margin:0 0 10px}.mut{color:var(--mut)}
+#stage{perspective:1600px;width:100%;max-width:760px;flex:1}
+#page{background:var(--page);border:1px solid var(--line);border-left:8px solid var(--coral);border-radius:6px 14px 14px 6px;padding:clamp(18px,4vw,34px);min-height:520px;transform-origin:left center;transition:transform .32s ease,opacity .32s ease}
+#page.out{transform:rotateY(-80deg);opacity:0}#page.in{transform:rotateY(70deg);opacity:0;transition:none}
+.row{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:18px}
+.row b{display:block}.row span{color:var(--mut);font-size:14px}
+svg.scene{width:100%;height:auto;border-radius:10px;display:block;background:#1b4f4b}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:9px 16px;background:var(--coral);color:#fff;font-weight:700;text-decoration:none;display:inline-block}
+button.alt,.btn.alt{background:var(--line);color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.flow{display:flex;flex-direction:column;gap:6px;margin:8px 0 16px}
+.blk{padding:9px 12px;border-radius:8px;background:var(--line);font-size:14px}
+.blk.ev{background:#c98a12;color:#fff}.blk.ct{background:#d9811f;color:#fff;margin-left:14px}.blk.if{background:#2f8aa8;color:#fff;margin-left:28px}.blk.lk{background:#8a56c9;color:#fff;margin-left:42px}.blk.sd{background:#c04ea6;color:#fff;margin-left:42px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fr{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+#nav{display:flex;align-items:center;gap:14px;margin:16px 0 4px}
+#dots{display:flex;gap:7px}#dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}#dots i.on{background:var(--coral)}
+#bub{transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){#page{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage"><article id="page" aria-live="polite"></article></div>
+<nav id="nav" aria-label="Navigasi halaman">
+<button class="alt" id="prev" aria-label="Halaman sebelumnya">‹ Kembali</button>
+<div id="dots"></div>
+<button id="next" aria-label="Halaman berikutnya">Lanjut ›</button>
+</nav>
+<p class="mut" id="pn" style="font-size:13px;margin:0"></p>
+
+<script>
+function scene(id){return '<svg class="scene" viewBox="0 0 320 190" role="img" aria-label="Kucing, gawang, dan bola di lapangan">'
++'<rect width="320" height="70" fill="#27907f"/><rect x="215" width="105" height="70" fill="#14151a"/><rect y="70" width="320" height="120" fill="#8b9a1f"/>'
++'<rect x="150" y="18" width="135" height="82" fill="#05060a" stroke="#fff" stroke-width="4"/>'
++'<path d="M150 18l135 82M285 18l-135 82M150 59h135M217 18v82" stroke="#6b3a8a" stroke-width="1" opacity=".6"/>'
++'<path d="M60 175h200M120 175a40 22 0 0 1 80 0M160 100v75" stroke="#fff" stroke-width="3" fill="none"/>'
++'<g id="cat'+id+'" style="transition:transform .6s ease"><path d="M88 80l6-18 10 12zM116 80l-6-18-10 12z" fill="#f28c1f"/><circle cx="102" cy="92" r="17" fill="#f28c1f"/><circle cx="96" cy="89" r="2.5" fill="#222"/><circle cx="108" cy="89" r="2.5" fill="#222"/><path d="M97 97q5 5 10 0" stroke="#222" fill="none" stroke-width="2"/><rect x="90" y="106" width="24" height="20" rx="8" fill="#f28c1f"/></g>'
++'<g id="ball'+id+'" style="transition:transform .8s ease-out"><circle cx="190" cy="150" r="11" fill="#fff" stroke="#222" stroke-width="2"/><path d="M190 143l6 4-2 7h-8l-2-7z" fill="#222"/></g>'
++'<g id="bub'+id+'" opacity="0" style="transition:opacity .2s"><rect x="110" y="30" width="86" height="26" rx="10" fill="#fff"/><text id="bt'+id+'" x="153" y="48" text-anchor="middle" font-family="Arial Black,Arial" font-size="13" fill="#222">GOAL</text></g></svg>'}
+let ac;function tone(f1,f2,d,type,t0,vol){const t=ac.currentTime+(t0||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.4,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function snd(k){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+if(k==='bonk'){tone(260,70,.3,'sine')}else{[523,659,784,1047,1319].forEach((f,i)=>tone(f,f*1.01,.35,'triangle',i*.09,.25))}}
+function say(id,txt){const b=document.getElementById('bub'+id);document.getElementById('bt'+id).textContent=txt;b.setAttribute('opacity',1);setTimeout(()=>b.setAttribute('opacity',0),2000)}
+function reset(id){document.getElementById('ball'+id).style.transform='';document.getElementById('cat'+id).style.transform=''}
+function goal(id){reset(id);document.getElementById('ball'+id).style.transform='translate(25px,-95px)';setTimeout(()=>{snd('magic');say(id,'GOAL')},700);setTimeout(()=>reset(id),2600)}
+function touch(id){reset(id);document.getElementById('cat'+id).style.transform='translate(70px,48px)';setTimeout(()=>{snd('bonk');say(id,'GAGALLL!!')},650);setTimeout(()=>reset(id),2600)}
+function row(i,t,d){return '<div class="row"><div class="ic">'+i+'</div><div><b>'+t+'</b><span>'+d+'</span></div></div>'}
+const pages=[
+()=>'<h1>Game Sepak Bola<br>di Scratch</h1><p class="mut" style="font-size:18px">Kucing menendang, bola bergerak, gawang menanti. Flipbook ini menjelaskan cara kerja game tersebut lewat gambar, audio, animasi, infografik, dan tautan.</p>'+scene('c')+'<p class="mut" style="margin-top:12px">Balik halaman dengan tombol Lanjut, tombol panah keyboard, atau geser layar.</p><p><a class="btn" href="https://scratch.mit.edu/projects/1450965222" target="_blank" rel="noopener">Mainkan game aslinya</a></p>',
+()=>'<h2>Tentang Game Ini</h2><p>Game ini dibuat di Scratch, bahasa pemrograman visual berbasis blok. Pemain melihat kucing oranye di lapangan dengan sebuah gawang dan bola sepak.</p>'
++row('🐱','Sprite1 (kucing)','Tokoh utama yang bergerak dan berbicara.')+row('⚽','Soccer Ball','Bola yang menjadi sasaran sentuhan.')+row('🏟️','Latar Soccer','Lapangan dengan gawang berwarna hitam.')+row('🧩','Dua skrip','Keduanya dimulai saat bendera hijau diklik dan berjalan selamanya.')
++'<div class="box"><b>Aturan permainan</b><p class="mut" style="margin:6px 0 0">Jika kucing menyentuh bola, terdengar suara Bonk dan kucing berkata GAGALLL!!. Jika kucing menyentuh warna hitam gawang, terdengar suara Magic Spell dan kucing berkata GOAL.</p></div>',
+()=>'<h2>Gambar</h2><p class="mut">Gambar memperjelas konsep dan menarik perhatian. Ini adalah tampilan panggung game.</p>'+scene('g')+'<div class="grid" style="margin-top:12px"><div class="fr"><b>Kucing</b><br><span class="mut">Sprite pemain di sisi kiri gawang.</span></div><div class="fr"><b>Gawang</b><br><span class="mut">Area hitam yang memicu GOAL.</span></div><div class="fr"><b>Bola</b><br><span class="mut">Terletak di depan gawang.</span></div></div>',
+()=>'<h2>Infografik: Logika Kode</h2><p class="mut">Infografik menyajikan informasi kompleks secara ringkas. Berikut alur kedua skrip.</p>'
++'<b>Skrip 1: sentuh bola</b><div class="flow"><div class="blk ev">ketika bendera hijau diklik</div><div class="blk ct">selamanya</div><div class="blk if">jika menyentuh Soccer Ball?</div><div class="blk sd">mainkan suara Bonk sampai selesai</div><div class="blk lk">katakan GAGALLL!! selama 2 detik</div></div>'
++'<b>Skrip 2: masuk gawang</b><div class="flow"><div class="blk ev">ketika bendera hijau diklik</div><div class="blk ct">selamanya</div><div class="blk if">jika menyentuh warna hitam?</div><div class="blk sd">mainkan suara Magic Spell sampai selesai</div><div class="blk lk">katakan GOAL selama 2 detik</div></div>',
+()=>'<h2>Audio</h2><p>Audio mendukung narasi dan meningkatkan pemahaman. Game ini memakai dua suara. Tekan tombol untuk mendengar tiruannya.</p>'
++'<div class="btns"><button onclick="snd(\'bonk\')">▶ Bonk (saat kena bola)</button><button onclick="snd(\'magic\')">▶ Magic Spell (saat gol)</button></div>'
++'<p class="mut" style="font-size:14px">Suara di halaman ini hanya tiruan sederhana. Suara aslinya ada di tab Suara pada Scratch.</p>'
++'<div class="box"><b>Fungsi audio di game</b><p class="mut" style="margin:6px 0 0">Suara memberi umpan balik instan: pemain langsung tahu apakah ia gagal atau berhasil mencetak gol.</p></div>',
+()=>'<h2>Animasi</h2><p>Animasi menghidupkan materi dan menunjukkan perubahan secara visual. Coba dua kejadian utama game ini.</p>'+scene('a')
++'<div class="btns"><button onclick="goal(\'a\')">⚽ Tendang ke gawang</button><button class="alt" onclick="touch(\'a\')">🐱 Kucing sentuh bola</button></div><p class="mut" style="font-size:14px">Tendangan menampilkan GOAL dengan suara Magic Spell. Sentuhan langsung menampilkan GAGALLL!! dengan suara Bonk.</p>',
+()=>'<h2>Video dan Hyperlink</h2><p>Video menjelaskan proses secara dinamis. Hyperlink menghubungkan ke sumber tambahan.</p>'
++'<b>Alur video demo (storyboard)</b><div class="grid" style="margin:8px 0 14px"><div class="fr"><b>1. Mulai</b><br><span class="mut">Klik bendera hijau.</span></div><div class="fr"><b>2. Sentuh bola</b><br><span class="mut">Bonk, lalu GAGALLL!!.</span></div><div class="fr"><b>3. Masuk gawang</b><br><span class="mut">Magic Spell, lalu GOAL.</span></div></div>'
++'<p class="mut" style="font-size:14px">Rekam layar saat game berjalan, lalu tempelkan videonya di halaman ini.</p>'
++'<div class="btns"><a class="btn" href="https://scratch.mit.edu/projects/1450965222" target="_blank" rel="noopener">Mainkan game aslinya</a><a class="btn alt" href="https://scratch.mit.edu" target="_blank" rel="noopener">Buka Scratch</a><a class="btn alt" href="https://scratch.mit.edu/ideas" target="_blank" rel="noopener">Ide dan tutorial Scratch</a></div>',
+()=>'<h2>Prinsip Memilih Multimedia</h2>'
++row('✅','Relevan','Sesuai tujuan dan mendukung pesan utama. Semua media di sini menjelaskan game bola.')+row('🪶','Ringan','Ukuran kecil agar cepat diakses. Halaman ini memakai gambar vektor dan suara buatan kode.')+row('🎯','Fokus','Tidak berlebihan agar tidak mengalihkan perhatian dari isi.')
++'<div class="box"><b>Ringkasan media pada flipbook ini</b><table><tr><td>Gambar</td><td>Tampilan panggung</td></tr><tr><td>Video</td><td>Storyboard demo</td></tr><tr><td>Audio</td><td>Bonk dan Magic Spell</td></tr><tr><td>Animasi</td><td>Tendangan dan sentuhan</td></tr><tr><td>Infografik</td><td>Alur dua skrip</td></tr><tr><td>Hyperlink</td><td>Scratch dan tutorial</td></tr></table></div>'
+];
+const pg=document.getElementById('page'),dots=document.getElementById('dots'),pn=document.getElementById('pn');let cur=0,busy=false;
+pages.forEach(()=>dots.appendChild(document.createElement('i')));
+function show(n){pg.innerHTML=pages[n]();[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===n));pn.textContent='Halaman '+(n+1)+' dari '+pages.length;document.getElementById('prev').disabled=n===0;document.getElementById('next').disabled=n===pages.length-1}
+function go(n){if(busy||n<0||n>=pages.length||n===cur)return;busy=true;pg.className='out';setTimeout(()=>{cur=n;show(n);pg.className='in';void pg.offsetWidth;pg.className='';busy=false},320)}
+document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+let sx=null;pg.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});pg.addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>60)go(cur+(d<0?1:-1));sx=null});
+show(0);
+</script>
+</body>
+</html>
